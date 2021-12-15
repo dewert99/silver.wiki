@@ -5,11 +5,20 @@ My project is to improve the predicate in-lining, of the Viper intermediate lang
 
 ## Background
 
-### Viper
+### Viper Project
 
 [Viper](https://www.pm.inf.ethz.ch/research/viper.html) is a intermediate verification language that can be compiled to SMT using two different backends.
  
 ![](https://www.pm.inf.ethz.ch/research/viper/_jcr_content/par/fullwidthimage_1429740892/image.imageformat.fullwidth.340108162.png)
+
+The Viper project is made up of many sub-projects that correspond to the various parts of the diagram above for example:
+
+* Silver: Parses, Simplifies, and Type checks Viper
+* Carbon: Compiles Viper to Boogie
+* Silicon: Compiles Viper directly to SMT
+* Prusti: Compiles Rust to Viper
+* Nagini: Compiles Python to Viper
+
 
 
 
