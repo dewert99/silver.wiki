@@ -302,7 +302,4 @@ Example
 ## Acknowledgements
 Thanks to Alex Summers for his suggestions and guidance.
 
-# THE END
-
-
 
