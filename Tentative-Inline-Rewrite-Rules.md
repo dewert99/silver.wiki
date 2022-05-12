@@ -97,3 +97,71 @@ method foo(r: Ref)
 * `unfolding acc(pred(args...), perm) in e2` => `e2`
 * `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
 * `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm`
+
+## Example 1
+```
+field f: Int
+field inner: Ref
+
+inline predicate outer(r: Ref) {
+  acc(r.inner) && has_f(r.inner)
+}
+
+inline predicate has_f(r: Ref) {
+  acc(r.f) && r.f >= 0
+}
+
+
+method get_inner(x: Ref, p: Perm) returns (res: Ref)
+  requires acc(outer(x), p)
+  ensures  acc(has_f(res), p)
+{
+  if (p == none) {
+    res := null
+  } else {
+    unfold acc(outer(x), p)
+    res := x.inner
+  }
+}
+```
+
+```
+field f: Int
+
+field inner: Ref
+
+method get_inner(x: Ref, p: Perm) returns (res: Ref)
+  requires p >= none && (p > none ==> acc(x.inner, write * p) && (acc(x.inner.f, write * (write * p)) && x.inner.f >= 0))
+  ensures p >= none && (p > none ==> acc(res.f, write * p) && res.f >= 0)
+{
+  if (p == none) {
+    res := null
+  } else {
+    res := x.inner
+  }
+}
+```
+
+## Example 2
+```
+field x: Int
+
+inline predicate test(r: Ref) {acc(r.x) && r.x > 0}
+
+method foo(r: Ref)
+  requires acc(r.x, write)
+{
+  var positive: Int := unfolding acc(test(r), write) in r.x
+}
+```
+
+```
+field x: Int
+
+method foo(r: Ref)
+  requires acc(r.x, write)
+{
+  var positive: Int
+  positive := r.x
+}
+```
