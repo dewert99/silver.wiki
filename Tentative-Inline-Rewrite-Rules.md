@@ -1,3 +1,4 @@
+# Full Inline
 * `unfold acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
                                     => `assert perm > none && body(pred(args...), perm)`
    (Depending on https://github.com/viperproject/silver/issues/444)
@@ -89,3 +90,10 @@ method foo(r: Ref)
   positive := (let __dummy__1 == (test(write, r)) in r.x)
 }
 ```
+
+# Approximate Inline
+* `unfold acc(pred(args...), perm)` => ``
+* `fold acc(pred(args...), perm)` => `` 
+* `unfolding acc(pred(args...), perm) in e2` => `e2`
+* `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
+* `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm`
