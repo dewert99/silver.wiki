@@ -1,33 +1,38 @@
-Note
-# Default Inline
-* `ufpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
-                               => `perm > none && body(pred(args...), perm)`
-  (Depending on https://github.com/viperproject/silver/issues/444)
-* `unfold acc(pred(args...), perm)` => `assert ufpre(pred(args...), perm)`
-* `fold acc(pred(args...), perm)` => `assert perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
-* `unfolding acc(pred(args...), wildcard) in e2` => `let __dummy__ == (pred_fn_wildcard(args...)) in e2
-* `unfolding acc(pred(args...), perm) in e2` => `let __dummy__ == (pred_fn(perm, args...)) in e2
+# Shared
+* `unfold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in unfoldpre(pred(args...), perm)`
+* `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `assert unfoldpre(pred(args...), perm)` if `pred_trig` isn't used
+* `fold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in foldpre(pred(args...), perm)`
+* `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `assert foldpre(pred(args...), perm)` if `pred_trig` isn't used
+* `unfolding acc(pred(args...), perm) in e2` => `let __dummy__ == (pred_trig(args...)) in unfoldingwrap(pred(args...), perm, e2)`
+* `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `unfoldingwrap(pred(args...), perm, e2)` if `pred_trig` isn't used
 * `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
 * `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm` 
+* `predicate pred(args...) { body }` => `function pred_trig(args...): Bool ` (Won't get generated if not used)
+* `pred(args...)` in trigger => `pred_trig(args...)`
+
+
+# Default Inline
+* `unfoldpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
+* `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
+  (Depending on https://github.com/viperproject/silver/issues/444)
+* `foldpre(pred(args...), perm)` => `perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
+* `unfoldingwrap(pred(args...), perm, e2)` => `let __dummy__ == (pred_fn_wildcard(args...)) in e2`
+* `unfoldingwrap(pred(args...), perm, e2)` => `let __dummy__ == (pred_fn(perm, args...)) in e2`
 * `predicate pred(args...) { body }` => `function pred_fn(__perm__: Perm, args...): Bool requires ufpre(pred(args...), __perm__)`
                                         `function pred_fn_wildcard(args...): Bool requires ufpre(pred(args...), wildcard)` (Won't get generated if not used)
 
+
 # Asserting Inline
-* `ufpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
-                              => `perm > none && body(pred(args...), perm)`
+* `unfoldpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
+* `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
   (Depending on https://github.com/viperproject/silver/issues/444)
-* `unfold acc(pred(args...), perm)` => `assert ufpre(pred(args...), perm)`
-* `fold acc(pred(args...), perm)` => `assert perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
-* `unfolding acc(pred(args...), perm) in e2` => `asserting ufpre(pred(args...), perm) in e2`
-* `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
-* `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm` 
+* `foldpre(pred(args...), perm)` => `assert perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
+* `unfoldingwrap(pred(args...), perm, e2)` => `asserting ufpre(pred(args...), perm) in e2`
 
 # Approximate Inline
-* `unfold acc(pred(args...), perm)` => `assert true`
-* `fold acc(pred(args...), perm)` => `assert true` 
-* `unfolding acc(pred(args...), perm) in e2` => `e2`
-* `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
-* `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm`
+* `unfoldpre(pred(args...), perm)` => `true`
+* `foldpre(pred(args...), perm)` => `true`
+* `unfoldingwrap(pred(args...), perm, e2)` => `e2`
 
 # Examples
 
@@ -169,5 +174,86 @@ function foo(r: Ref): Int
   requires acc(r.x, wildcard)
 {
   r.x
+}
+```
+
+## Example 3
+Note the precondition isn't self framing but that doesn't affect the translation and simplifies the example
+
+```
+field x: Int
+
+inline predicate test(r: Ref) {acc(r.x)}
+
+method foo(r: Ref)
+  requires forall r2: Ref :: {test(r2)} r2.x > 0
+  requires test(r)
+{
+  assert unfolding test(r) in r.x > 0
+  unfold test(r)
+  assert r.x > 0
+  fold test(r)
+}
+```
+
+### Default
+```
+domain _pi$PredTriggerDomain {
+
+  function _pi$test(r: Ref): Bool
+}
+
+field x: Int
+
+function test(_pi$perm: Perm, r: Ref): Bool
+  requires _pi$perm >= none && (_pi$perm > none ==> acc(r.x, _pi$perm))
+
+
+method foo(r: Ref)
+  requires (forall r2: Ref :: { _pi$test(r2) } r2.x > 0)
+  requires acc(r.x, write)
+{
+  assert (let _pi$dummy_1 == (_pi$test(r)) in (let _pi$dummy == (test(write, r)) in r.x > 0))
+  assert (let _pi$dummy_2 == (_pi$test(r)) in acc(r.x, write))
+  assert r.x > 0
+  assert (let _pi$dummy_3 == (_pi$test(r)) in acc(r.x, write))
+}
+```
+### Asserting
+```
+domain _pi$PredTriggerDomain {
+
+  function _pi$test(r: Ref): Bool
+}
+
+field x: Int
+
+method foo(r: Ref)
+  requires (forall r2: Ref :: { _pi$test(r2) } r2.x > 0)
+  requires acc(r.x, write)
+{
+  assert (let _pi$dummy == (_pi$test(r)) in (asserting (acc(r.x, write)) in r.x > 0))
+  assert (let _pi$dummy_1 == (_pi$test(r)) in acc(r.x, write))
+  assert r.x > 0
+  assert (let _pi$dummy_2 == (_pi$test(r)) in acc(r.x, write))
+}
+```
+### Approximate 
+```
+domain _pi$PredTriggerDomain {
+
+  function _pi$test(r: Ref): Bool
+}
+
+field x: Int
+
+method foo(r: Ref)
+  requires (forall r2: Ref :: { _pi$test(r2) } r2.x > 0)
+  requires acc(r.x, write)
+{
+  assert (let _pi$dummy == (_pi$test(r)) in r.x > 0)
+  assert (let _pi$dummy_1 == (_pi$test(r)) in true)
+  assert r.x > 0
+  assert (let _pi$dummy_2 == (_pi$test(r)) in true)
 }
 ```
