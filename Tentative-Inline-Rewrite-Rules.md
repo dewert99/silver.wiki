@@ -161,16 +161,6 @@ function foo(r: Ref): Int
   (asserting (acc(r.x, wildcard) && r.x > 0) in r.x)
 }
 ```
-### Asserting
-```
-field x: Int
-
-function foo(r: Ref): Int
-  requires acc(r.x, wildcard)
-{
-  (asserting (acc(r.x, wildcard) && r.x > 0) in r.x)
-}
-```
 ### Approximate
 field x: Int
 
@@ -179,3 +169,4 @@ function foo(r: Ref): Int
 {
   r.x
 }
+```
