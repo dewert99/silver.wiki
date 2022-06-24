@@ -162,6 +162,7 @@ function foo(r: Ref): Int
 }
 ```
 ### Approximate
+```
 field x: Int
 
 function foo(r: Ref): Int
