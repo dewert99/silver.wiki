@@ -1,4 +1,8 @@
-# Shared
+# Description
+One issue with using predicates is that an `unfold` statement on a predicate with write permission generally gives write permission to a reference, and since viper enforces no mutable aliases this expands to a potentially large number of "reference not equal reference" assertions.  One proposed solution to this problem is to inline predicates and in doing so, turn `fold` and `unfold` statements into assertions.  One issue with is how to deal with unfolding expressions since asserts can't currently be used in expressions.  This can be solved by added `asserting` expressions to Viper (Asserting Inline) to give us this ability or by creating dummy functions and using there pre-condtions as assertions (Default Inline).  Another possibility is not verify that (un)folding is correct giving us an looser approximation the original program (Approximate Inline).  We also handle the case where predicates are used in triggers by creating dummy functions that get called during (un)folding which we replace the triggers with.
+
+# Rewrite Rules
+## Shared
 * `unfold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in unfoldpre(pred(args...), perm)`
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `assert unfoldpre(pred(args...), perm)` if `pred_trig` isn't used
 * `fold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in foldpre(pred(args...), perm)`
@@ -11,7 +15,7 @@
 * `pred(args...)` in trigger => `pred_trig(args...)`
 
 
-# Default Inline
+## Default Inline
 * `unfoldpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
   (Depending on https://github.com/viperproject/silver/issues/444)
@@ -22,14 +26,14 @@
                                         `function pred_fn_wildcard(args...): Bool requires ufpre(pred(args...), wildcard)` (Won't get generated if not used)
 
 
-# Asserting Inline
+## Asserting Inline
 * `unfoldpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
   (Depending on https://github.com/viperproject/silver/issues/444)
 * `foldpre(pred(args...), perm)` => `assert perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
 * `unfoldingwrap(pred(args...), perm, e2)` => `asserting ufpre(pred(args...), perm) in e2`
 
-# Approximate Inline
+## Approximate Inline
 * `unfoldpre(pred(args...), perm)` => `true`
 * `foldpre(pred(args...), perm)` => `true`
 * `unfoldingwrap(pred(args...), perm, e2)` => `e2`
@@ -257,3 +261,6 @@ method foo(r: Ref)
   assert (let _pi$dummy_2 == (_pi$test(r)) in true)
 }
 ```
+
+# Performance comaparison
+![](./resources/defaultinline_compare.svg)
