@@ -1,5 +1,5 @@
 # Description
-An issue with using predicates is that an `unfold` statement on a predicate with write permission generally gives write permission to a reference, and since viper enforces no mutable aliases this expands to a potentially large number of "reference not equal reference" assertions.  One proposed solution to this problem is to inline predicates and in doing so, turn `fold` and `unfold` statements into assertions.  Translating unfolding expressions is more difficult since asserts can't currently be used in expressions.  This can be solved by added `asserting` expressions to Viper (Asserting Inline) to give us this ability or by creating dummy functions and using there pre-condtions as assertions (Default Inline).  Another possibility is not verify that (un)folding is correct giving us an looser approximation the original program (Approximate Inline).  We also handle the case where predicates are used in triggers by creating dummy functions that get called during (un)folding which we replace the triggers with.
+Currently, an issue with using predicates in Viper is that an `unfold` statement on a predicate with write permission generally gives write permission to a reference, and since Viper enforces no mutable aliases this expands to a potentially large number of "reference not equal reference" assertions.  One proposed solution to this problem is to inline predicates and in doing so, turn `fold` and `unfold` statements into assertions.  Translating `unfolding` expressions is more difficult since asserts can't currently be used in expressions.  This can be solved either by adding `asserting` expressions to Viper (Asserting Inline) to give us this ability or by creating dummy functions and using their pre-conditions as assertions (Default Inline).  Another possibility is not to verify that (un)folding is correct, but this gives us a looser approximation of the original program (Approximate Inline).  Since predicates can be used in triggers, we create dummy functions that get called during (un)folding and use them to replace the triggers.
 
 # Rewrite Rules
 ## Shared
@@ -67,7 +67,7 @@ method get_inner(x: Ref, p: Perm) returns (res: Ref)
 }
 ```
 
-### Default
+### Default Inline 
 ```
 field f: Int
 
@@ -93,7 +93,7 @@ method get_inner(x: Ref, p: Perm) returns (res: Ref)
   }
 }
 ```
-### Asserting
+### Asserting Inline
 ```
 field f: Int
 
@@ -111,7 +111,7 @@ method get_inner(x: Ref, p: Perm) returns (res: Ref)
   }
 }
 ```
-### Approximate 
+### Approximate Inline
 ```
 field f: Int
 
@@ -143,7 +143,7 @@ function foo(r: Ref): Int
   unfolding acc(test(r), wildcard) in r.x
 }
 ```
-### Default
+### Default Inline
 ```
 field x: Int
 
@@ -160,7 +160,7 @@ function test(_pi$perm: Perm, r: Ref): Bool
 function _pi$test_wildcard(r: Ref): Bool
   requires acc(r.x, wildcard) && r.x > 0
 ```
-### Asserting
+### Asserting Inline
 ```
 field x: Int
 
@@ -170,7 +170,7 @@ function foo(r: Ref): Int
   (asserting (acc(r.x, wildcard) && r.x > 0) in r.x)
 }
 ```
-### Approximate
+### Approximate Inline
 ```
 field x: Int
 
@@ -200,7 +200,7 @@ method foo(r: Ref)
 }
 ```
 
-### Default
+### Default Inline
 ```
 domain _pi$PredTriggerDomain {
 
@@ -223,7 +223,7 @@ method foo(r: Ref)
   assert (let _pi$dummy_3 == (_pi$test(r)) in acc(r.x, write))
 }
 ```
-### Asserting
+### Asserting Inline
 ```
 domain _pi$PredTriggerDomain {
 
@@ -242,7 +242,7 @@ method foo(r: Ref)
   assert (let _pi$dummy_2 == (_pi$test(r)) in acc(r.x, write))
 }
 ```
-### Approximate 
+### Approximate Inline
 ```
 domain _pi$PredTriggerDomain {
 
