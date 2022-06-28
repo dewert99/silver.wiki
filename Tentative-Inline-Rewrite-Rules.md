@@ -294,16 +294,16 @@ The x-axis is the time taken by the "Default Inline" configuration to make it ea
 | File                                                |   approximateinline |   assertinginline |   defaultinline |   noinline |
 |:----------------------------------------------------|--------------------:|------------------:|----------------:|-----------:|
 | Heapsort.rs_shift_down.vpr                          |          >=300000   |        >=300000   |      >=300000   | >=300000   |
-| Knights_tour.rs_Pointclone.vpr                    |            179372   |          119748   |         90029   | >=300000   |
+| Knights_tour.rs_Point::clone.vpr                    |            179372   |          119748   |         90029   | >=300000   |
 | Knights_tour.rs_knights_tour.vpr                    |          >=300000   |        >=300000   |      >=300000   | >=300000   |
-| ansi-term-external-call.rs_Styleblink.vpr         |             75454   |        >=300000   |        239304   | >=300000   |
-| ansi-term-external-call.rs_Stylebold.vpr          |             88835   |          299609   |        284956   | >=300000   |
-| ansi-term-external-call.rs_Styledimmed.vpr        |             56303.5 |          275122   |      >=300000   | >=300000   |
-| ansi-term-external-call.rs_Stylehidden.vpr        |             54351.5 |        >=300000   |        221998   | >=300000   |
-| ansi-term-external-call.rs_Styleitalic.vpr        |             59702.5 |          268824   |        286282   | >=300000   |
-| ansi-term-external-call.rs_Stylereverse.vpr       |             75681   |        >=300000   |        205246   | >=300000   |
-| ansi-term-external-call.rs_Stylestrikethrough.vpr |             50775   |        >=300000   |      >=300000   | >=300000   |
-| ansi-term-external-call.rs_Styleunderline.vpr     |             52119   |          193118   |      >=300000   | >=300000   |
+| ansi-term-external-call.rs_Style::blink.vpr         |             75454   |        >=300000   |        239304   | >=300000   |
+| ansi-term-external-call.rs_Style::bold.vpr          |             88835   |          299609   |        284956   | >=300000   |
+| ansi-term-external-call.rs_Style::dimmed.vpr        |             56303.5 |          275122   |      >=300000   | >=300000   |
+| ansi-term-external-call.rs_Style::hidden.vpr        |             54351.5 |        >=300000   |        221998   | >=300000   |
+| ansi-term-external-call.rs_Style::italic.vpr        |             59702.5 |          268824   |        286282   | >=300000   |
+| ansi-term-external-call.rs_Style::reverse.vpr       |             75681   |        >=300000   |        205246   | >=300000   |
+| ansi-term-external-call.rs_Style::strikethrough.vpr |             50775   |        >=300000   |      >=300000   | >=300000   |
+| ansi-term-external-call.rs_Style::underline.vpr     |             52119   |          193118   |      >=300000   | >=300000   |
 | enums.rs_test2.vpr                                  |          >=300000   |        >=300000   |      >=300000   |     6156.5 |
 | from_nth.rs_from_nth.vpr                            |          >=300000   |        >=300000   |      >=300000   |   156252   |
 | issue-118-1.rs_recursive_get_last.vpr               |            136004   |        >=300000   |      >=300000   |    53491   |
@@ -318,4 +318,5 @@ The x-axis is the time taken by the "Default Inline" configuration to make it ea
 | slice-elem_eq-umce.rs_slice.vpr                     |             62598.5 |           56297   |         70351.5 | >=300000   |
 | slice-len.rs_slice.vpr                              |            110836   |          146180   |        142408   | >=300000   |
 | tmp_in_loop_condition.rs_test.vpr                   |             88813.5 |          118825   |        128956   | >=300000   |
+
 
