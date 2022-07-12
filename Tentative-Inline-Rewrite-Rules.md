@@ -319,9 +319,9 @@ This time the x-axis is the configuration without inlining.  This graph shows th
 ## Carbon Approximate Inline Vs Silicon
 ![](./resources/Carbon-approximateinline_Silicon_approximateinline.svg)
 ![](./resources/Carbon-approximateinline_Silicon_approximateinline_zoom.svg)
-![](./resources/Carbon-approximateinline_vs_Silicon_approximateinline.svg)
-![](./resources/Carbon-approximateinline_vs_Silicon_approximateinline_zoom.svg)
-![](./resources/Carbon-approximateinline_vs_Silicon_approximateinline_zoom2.svg)
+![](./resources/Carbon-approximateinline_vs_Silicon-approximateinline.svg)
+![](./resources/Carbon-approximateinline_vs_Silicon-approximateinline_zoom.svg)
+![](./resources/Carbon-approximateinline_vs_Silicon-approximateinline_zoom2.svg)
 
 
 ## Timeout Details
