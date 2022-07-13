@@ -303,7 +303,7 @@ The x-axis is the time taken by the "Default Inline" configuration to make it ea
 
 ### Silicon
 This time the x-axis is the configuration without inlining.  This graph shows that even on a per-test basis inlining doesn't make a difference when using Silicon
-![](./resources/noinline_compare_carbon.svg)
+![](./resources/noinline_compare_silicon.svg)
 
 
 ## Pairwise Carbon Comparisons
