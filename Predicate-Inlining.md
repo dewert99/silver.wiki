@@ -15,7 +15,6 @@ Currently, an issue with using predicates in Viper is that an `unfold` statement
 * `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm` 
 
 
-
 ## Default Inline
 * `unfoldpre(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))` OR
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
@@ -23,8 +22,8 @@ Currently, an issue with using predicates in Viper is that an `unfold` statement
 * `foldpre(pred(args...), perm)` => `perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
 * `unfoldingwrap(pred(args...), wildcard, e2)` => `let __dummy__ == (pred_fn_wildcard(args...)) in e2`
 * `unfoldingwrap(pred(args...), perm, e2)` => `let __dummy__ == (pred_fn(perm, args...)) in e2`
-* `predicate pred(args...) { body }` => `function pred_fn(__perm__: Perm, args...): Bool requires ufpre(pred(args...), __perm__)`
-                                        `function pred_fn_wildcard(args...): Bool requires ufpre(pred(args...), wildcard)` (Won't get generated if not used)
+* `predicate pred(args...) { body }` => `function pred_fn(__perm__: Perm, args...): Bool requires unfoldpre(pred(args...), __perm__)`
+                                        `function pred_fn_wildcard(args...): Bool requires unfoldpre(pred(args...), wildcard)` (Won't get generated if not used)
 
 
 ## Asserting Inline
@@ -32,7 +31,7 @@ Currently, an issue with using predicates in Viper is that an `unfold` statement
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `perm > none && body(pred(args...), perm)`
   (Depending on https://github.com/viperproject/silver/issues/444)
 * `foldpre(pred(args...), perm)` => `assert perm >= none && body(pred(args...), perm)` (See https://github.com/viperproject/carbon/issues/43)
-* `unfoldingwrap(pred(args...), perm, e2)` => `asserting ufpre(pred(args...), perm) in e2`
+* `unfoldingwrap(pred(args...), perm, e2)` => `asserting unfoldpre(pred(args...), perm) in e2`
 
 ## Approximate Inline
 * `unfoldpre(pred(args...), perm)` => `true`
