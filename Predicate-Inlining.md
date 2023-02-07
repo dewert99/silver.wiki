@@ -3,6 +3,8 @@ Currently, an issue with using predicates in Viper is that an `unfold` statement
 
 # Rewrite Rules
 ## Shared
+* `predicate pred(args...) { body }` => `function pred_trig(args...): Bool ` (Won't get generated if not used)
+* `pred(args...)` in trigger => `pred_trig(args...)`
 * `unfold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in unfoldpre(pred(args...), perm)`
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `assert unfoldpre(pred(args...), perm)` if `pred_trig` isn't used
 * `fold acc(pred(args...), perm)` => `assert let __dummy__ == (pred_trig(args...)) in foldpre(pred(args...), perm)`
@@ -11,8 +13,7 @@ Currently, an issue with using predicates in Viper is that an `unfold` statement
 * `^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^` => `unfoldingwrap(pred(args...), perm, e2)` if `pred_trig` isn't used
 * `acc(pred(args...), perm)` => `perm >= none && (perm > none ==> body(pred(args...), perm))`
 * `body(pred(args...), perm)` => The body of `pred` with `args` substituted in and all permissions multiplied by `perm` 
-* `predicate pred(args...) { body }` => `function pred_trig(args...): Bool ` (Won't get generated if not used)
-* `pred(args...)` in trigger => `pred_trig(args...)`
+
 
 
 ## Default Inline
